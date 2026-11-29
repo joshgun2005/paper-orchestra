@@ -19,6 +19,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
+from matplotlib.ticker import FuncFormatter
 
 for font_file in [
     "/tmp/fonts/Tinos-Regular.ttf",
@@ -168,7 +169,7 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 3.9), dpi=300)
 fig.patch.set_facecolor("white")
 
 x_wk = np.arange(len(weekly_diesel))
-wk_labels = [d[5:].replace("-", ".") for d in weekly_diesel["week_ending"]]
+wk_labels = [f"{d[8:10]}.{d[5:7]}" for d in weekly_diesel["week_ending"]]
 
 ax1.plot(x_wk, weekly_diesel["US_EIA_retail_gal"], marker="o", markersize=4.8, linewidth=2.0,
          color="#1f4e79", label="Средняя розничная цена ДТ на АЗС США, долл./галл.")
@@ -178,7 +179,8 @@ ax1.axvline(10.5, color="#555555", linestyle=":", linewidth=1.2, label="03.11.20
 ax1.set_title("а) Розничная цена дизельного топлива в США (авг.–нояб. 2026 г.)", fontsize=10, fontweight="bold", pad=8)
 ax1.set_xticks(x_wk[::2])
 ax1.set_xticklabels(wk_labels[::2], fontsize=8.5)
-ax1.set_xlabel("Неделя 2026 г.", fontsize=9.5)
+ax1.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:.1f}".replace(".", ",")))
+ax1.set_xlabel("Дата окончания недели (ДД.ММ, 2026 г.)", fontsize=9.5)
 ax1.set_ylabel("Долл. США за галлон (3,785 л)", fontsize=9.5)
 ax1.set_ylim(5.45, 6.72)
 ax1.grid(True, linestyle="--", alpha=0.35)
@@ -204,6 +206,7 @@ for b in bars2:
 ax2.set_title("б) Морской экспорт ДТ из России в 2025–2026 гг., млн т/мес.", fontsize=10, fontweight="bold", pad=8)
 ax2.set_xticks(x_ru)
 ax2.set_xticklabels(ru_exports["period"], fontsize=8.3, rotation=12)
+ax2.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:.1f}".replace(".", ",")))
 ax2.set_ylabel("Млн тонн в месяц", fontsize=9.5)
 ax2.set_ylim(0, 3.8)
 ax2.grid(True, axis="y", linestyle="--", alpha=0.35)
@@ -226,11 +229,11 @@ x_pos = np.arange(len(ru_labels))
 bars_ru = ax1.bar(x_pos, ru_r2, width=0.52, color=["#1f4e79"]*5 + ["#5b8c5a"], edgecolor="#16324f",
                   label="Рост акций за 9–12 октября 2026 г., %")
 ax1.axhline(imoex_r_2day, color="#b22222", linestyle="--", linewidth=1.5,
-            label=f"Рост Индекса МосБиржи за те же дни (+{imoex_r_2day:.2f}%)".replace(".", ","))
+            label=f"Рост Индекса МосБиржи за те же дни (+{imoex_r_2day:.2f} %)".replace(".", ","))
 
 for b in bars_ru:
     v = b.get_height()
-    ax1.text(b.get_x() + b.get_width()/2, v + 0.18, f"+{v:.1f}%".replace(".", ","),
+    ax1.text(b.get_x() + b.get_width()/2, v + 0.18, f"+{v:.1f} %".replace(".", ","),
              ha="center", va="bottom", fontsize=8.3, fontweight="bold", color="#16324f")
 
 ax1.set_title("а) Рост акций компаний РФ после объявления сделки (9–12 окт.)", fontsize=9.8, fontweight="bold", pad=8)
@@ -257,16 +260,17 @@ for b in b_u1:
     v = b.get_height()
     va = "bottom" if v >= 0 else "top"
     off = 0.15 if v >= 0 else -0.18
-    ax2.text(b.get_x() + b.get_width()/2, v + off, f"{v:+.2f}%".replace(".", ","),
+    ax2.text(b.get_x() + b.get_width()/2, v + off, f"{v:+.2f} %".replace(".", ",").replace("-", "−"),
              ha="center", va=va, fontsize=7.8, color="#333333")
 for b in b_u2:
     v = b.get_height()
-    ax2.text(b.get_x() + b.get_width()/2, v + 0.15, f"+{v:.2f}%".replace(".", ","),
+    ax2.text(b.get_x() + b.get_width()/2, v + 0.15, f"+{v:.2f} %".replace(".", ","),
              ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#7a3319")
 
 ax2.set_title("б) Динамика акций НПЗ США на бирже NYSE (9–14 окт.)", fontsize=9.8, fontweight="bold", pad=8)
 ax2.set_xticks(x_u)
 ax2.set_xticklabels(us_labels, fontsize=8.3)
+ax2.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{int(y)}" if y == int(y) else f"{y:.1f}".replace(".", ",")).__class__(lambda y, _: f"{int(y)}".replace("-", "−")))
 ax2.set_ylabel("Изменение цены акций, %", fontsize=9.5)
 ax2.set_ylim(-2.4, 8.3)
 ax2.grid(True, axis="y", linestyle="--", alpha=0.35)
