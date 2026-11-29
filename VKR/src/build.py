@@ -11,13 +11,13 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-from sources import GROUP_TITLES, SOURCES, numbered
+from sources import FOREIGN_GROUP, GROUP_TITLES, SOURCES, numbered
 
 HERE = Path(__file__).parent
 OUT = HERE.parent
 ordered, NUM = numbered()
 N_TOTAL = len(ordered)
-N_FOREIGN = sum(1 for s in ordered if s["group"] == 4)
+N_FOREIGN = sum(1 for s in ordered if s["group"] == FOREIGN_GROUP)
 BYKEY = {s["key"]: s for s in SOURCES}
 
 
@@ -235,6 +235,19 @@ def render_intro(text, path):
 
 
 render_main(md_main, OUT / "Материалы_к_ВКР.docx")
+
+# отдельный файл с эконометрической моделью
+model_md = resolve((HERE / "model.md").read_text(encoding="utf-8"))
+(OUT / "Эконометрическая_модель.md").write_text(model_md, encoding="utf-8")
+render_main(model_md, OUT / "Эконометрическая_модель.docx")
+
+for name, txt in (("Материалы", md_main), ("Модель", model_md), ("Введение", intro_md)):
+    assert "{@" not in txt and "{N_" not in txt and "SRC:" not in txt, f"unresolved placeholder in {name}"
+assert 40 <= N_TOTAL <= 60, N_TOTAL
+used = set(re.findall(r"\{@([a-z0-9_]+)\}", raw + (HERE / "model.md").read_text(encoding="utf-8")))
+used |= set(re.findall(r"^SRC:\s*([a-z0-9_]+)", raw, flags=re.M))
+unused = sorted(set(NUM) - used)
+print("unused sources:", unused)
 render_intro(intro_md, OUT / "Введение_ВКР.docx")
 print("intro chars (no spaces):", len(re.sub(r"\s", "", re.sub(r"\*", "", intro_md))),
       "with spaces:", len(re.sub(r"\*", "", intro_md)))
