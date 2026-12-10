@@ -280,7 +280,7 @@ def build(out_pdf):
         text = nobreak(hyphenate(cited(text)))
         if kind == "h":
             # не разрывать заголовок: минимум 3 строки текста под ним на той же странице
-            story.append(CondPageBreak(LEADING * 4))
+            story.append(CondPageBreak(LEADING * 2.5))
             story.append(Paragraph(text, heading))
         elif kind == "li":
             # нумерованный перечень: "1) ", "2) " ... с абзацного отступа
