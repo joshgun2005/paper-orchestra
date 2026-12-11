@@ -26,14 +26,13 @@ from email import encoders
 from dotenv import load_dotenv
 import subprocess
 import shutil
-import tempfile
 import datetime
 import io
-import zipfile
 from streamlit.runtime.scriptrunner import add_script_run_ctx
 import signal
 import ctypes
 from frontend_utils import send_notification_email
+from archive_utils import write_latex_source_zip
 
 load_dotenv()
 
@@ -477,36 +476,21 @@ def handle_live_execution(
                                 final_tex
                             ):
                                 try:
-                                    with tempfile.TemporaryDirectory() as tmp_dir:
-                                        zip_source_dir = os.path.join(
-                                            tmp_dir, "latex_source"
-                                        )
-                                        shutil.copytree(latex_writeup, zip_source_dir)
-
-                                        for f_name in [
+                                    zip_output_path = os.path.join(
+                                        run_dir, "latex_source.zip"
+                                    )
+                                    write_latex_source_zip(
+                                        latex_writeup,
+                                        zip_output_path,
+                                        final_tex_path=final_tex,
+                                        excluded_paths=(
                                             "template.tex",
                                             "raw_draft_paper.tex",
-                                        ]:
-                                            f_path = os.path.join(
-                                                zip_source_dir, f_name
-                                            )
-                                            if os.path.exists(f_path):
-                                                os.remove(f_path)
+                                        ),
+                                    )
 
-                                        shutil.copy(
-                                            final_tex,
-                                            os.path.join(zip_source_dir, "main.tex"),
-                                        )
-
-                                        zip_output_base = os.path.join(
-                                            run_dir, "latex_source"
-                                        )
-                                        shutil.make_archive(
-                                            zip_output_base, "zip", zip_source_dir
-                                        )
-
-                                        if os.path.exists(zip_output_base + ".zip"):
-                                            attachments.append(zip_output_base + ".zip")
+                                    if os.path.exists(zip_output_path):
+                                        attachments.append(zip_output_path)
                                 except Exception as e:
                                     print(f" >> Error preparing latex zip: {e}")
                                     st.session_state.logs[
@@ -821,16 +805,7 @@ else:
 
                 if os.path.exists(latex_directory):
                     zip_buffer = io.BytesIO()
-                    with zipfile.ZipFile(
-                        zip_buffer, "a", zipfile.ZIP_DEFLATED, False
-                    ) as zip_file:
-                        for root, directories, files in os.walk(latex_directory):
-                            for file in files:
-                                file_path = os.path.join(root, file)
-                                archive_name = os.path.relpath(
-                                    file_path, latex_directory
-                                )
-                                zip_file.write(file_path, archive_name)
+                    write_latex_source_zip(latex_directory, zip_buffer)
 
                     with column_download_2:
                         st.download_button(
