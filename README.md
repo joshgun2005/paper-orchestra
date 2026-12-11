@@ -80,6 +80,8 @@ python paper_writing_cli.py \
 
 We provide an interactive Streamlit demo for the paper generation pipeline. For instructions on how to run and use it, please refer to the [README.md](frontend/README.md) in the `frontend` directory.
 
+The demo's **Download LaTeX Source** ZIP and the optional email attachment include [`SKILL.md`](SKILL.md) at the archive root, so the workflow and research-quality guidance travels with the exported source.
+
 ## Project Structure
 
 *   `autoraters/`: Contains scripts for automated evaluation.
