@@ -104,7 +104,7 @@ def add_citation_numbers():
     ref_map = dict(content.REFERENCES)
     order = []
     for _, text in content.BODY:
-        for token in re.findall(r"\[([a-z0-9;\s]+)\]", text):
+        for token in re.findall(r"\[([a-z0-9_;\s]+)\]", text):
             for key in (k.strip() for k in token.split(";")):
                 if key not in order:
                     order.append(key)
@@ -114,7 +114,7 @@ def add_citation_numbers():
         def _sub(match):
             keys = [k.strip() for k in match.group(1).split(";")]
             return "[" + "; ".join(str(n) for n in sorted(number[k] for k in keys)) + "]"
-        return re.sub(r"\[([a-z0-9;\s]+)\]", _sub, text)
+        return re.sub(r"\[([a-z0-9_;\s]+)\]", _sub, text)
 
     return ref_map, order, number, repl
 

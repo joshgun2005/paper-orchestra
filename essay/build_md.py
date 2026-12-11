@@ -19,7 +19,7 @@ def build(out_md):
     # сквозная нумерация по первому упоминанию
     order = []
     for _, text in content.BODY:
-        for token in re.findall(r"\[([a-z0-9;\s]+)\]", text):
+        for token in re.findall(r"\[([a-z0-9_;\s]+)\]", text):
             for key in (k.strip() for k in token.split(";")):
                 if key not in order:
                     order.append(key)
@@ -30,7 +30,7 @@ def build(out_md):
             keys = [k.strip() for k in match.group(1).split(";")]
             nums = sorted(number[k] for k in keys)
             return "[" + "; ".join(str(n) for n in nums) + "]"
-        return re.sub(r"\[([a-z0-9;\s]+)\]", repl, text)
+        return re.sub(r"\[([a-z0-9_;\s]+)\]", repl, text)
 
     tb = content.TITLE_BLOCK
     lines = [

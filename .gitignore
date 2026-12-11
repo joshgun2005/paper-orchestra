@@ -5,5 +5,3 @@
 datasets/*
 paper_output*
 *.zip
-# essay build artifacts
-__pycache__/
