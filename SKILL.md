@@ -118,6 +118,10 @@ The model's output is not a substitute for an author's technical review. Literat
 - Re-check the current venue's page limits, anonymization, ethics, reproducibility, and supplementary-material requirements.
 - Have the research authors approve the final content and confirm they have rights to share all included material.
 
+## Humanize the draft (Huminizer)
+
+Before sharing or submitting any generated draft, run it through [`Huminizer.md`](Huminizer.md): the single source of truth for AI-text markers that must not be used and for the human-vs-AI differences table. In short: no symmetric template structure, no generic headings («Преимущества», «Как выбрать», «Заключение»), no filler connectors («таким образом», «при этом», «кроме того», «важно отметить», «подводя итог»), no cliché lexicon («в современном мире», «играет важную роль», «является неотъемлемой частью», «позволяет / обеспечивает / способствует» without a mechanism), no uniform sentence rhythm, no vague generalities without numbers/names/conditions, no universal CTAs, and no summary-plus-recommendation finale. Replace them with concrete details from the logs, uneven rhythm, authorial voice, honest limitations, and a factual ending. If a draft fails the Huminizer checklist, rewrite it — do not just polish words.
+
 ## Outputs and ZIP exports
 
 The run directory typically contains `final_paper.pdf`, `latex_writeup/`, `outline.json`, and intermediate agent/refinement outputs. The final refined TeX/PDF are stored in `content_refinement_workdir/` when produced.
