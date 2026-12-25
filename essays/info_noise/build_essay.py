@@ -214,7 +214,7 @@ def write_footnotes(doc, out_dir):
             '<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteRef w:id="%d"/></w:r>'
             '<w:r><w:t xml:space="preserve"> %s</w:t></w:r></w:p>'
             '</w:footnote>' % (i, i, escape_text(C.FOOTNOTES[i]))
-            for i in range(1, 11)
+            for i in sorted(C.FOOTNOTES)
         ))
     )
     with open(out_dir + "/footnotes.xml", "w", encoding="utf-8") as f:
